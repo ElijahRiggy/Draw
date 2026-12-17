@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Blind Draw: draw it without looking</title>
+  <meta name="claude:search" content="Blind Draw is a multiplayer party drawing game where the artist draws a secret word under a random twist (blindfolded, mirrored, spinning paper and more) while everyone else guesses. Play public games or private rooms. Bright blue sticker-style screens with thick black outlines, a paper canvas, hand-drawn profile pictures, letter tiles and a ring timer. Similar to Pictionary or draw-and-guess games.">
+  <meta name="description" content="A free multiplayer drawing and guessing game where every turn has a twist.">
+  <meta name="theme-color" content="#3b5bff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121331" media="(prefers-color-scheme: dark)">
+  <link rel="preload" href="fonts/lilita.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="app.css">
+  <script>
+    try {
+      var t = localStorage.getItem('bd-theme');
+      if (!t) t = 'dark';
+      document.documentElement.dataset.theme = t;
+    } catch (e) { document.documentElement.dataset.theme = 'light'; }
+  </script>
+</head>
+<body>
+  <!-- ============ HOME ============ -->
+  <section id="home" class="screen">
+    <!-- background doodles -->
+    <svg class="doodles" aria-hidden="true" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+      <g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M40 120l30-70 40 45 35-60 35 60 40-45 25 70z" />
+        <path d="M60 470l28-60 28 60 66 6-50 44 16 64-60-34-58 34 16-64-50-44z" /><path d="M78 500q10 10 20 0M110 500q10 10 20 0M86 530q14 12 28 0" />
+        <path d="M120 360l22-34M160 384l34-16M148 340l12-36" />
+        <path d="M40 880q10-90 40-120l26 36q30-10 60 0l26-36q30 30 40 120" /><path d="M95 830q6 8 12 0M140 830q6 8 12 0M110 850q10 8 20 0M70 850l-30-6M70 862l-30 6M190 850l30-6M190 862l30 6" />
+        <path d="M1540 250l-130 210 40 24 130-210zM1410 460l-10 60 50-36M1500 280l40 24" /><path d="M1450 540q-50 60 10 80t40 90" />
+        <path d="M1390 720l90-40 80 50-90 40z M1390 720v80l80 50v-80 M1560 730v80l-90 40" /><circle cx="1430" cy="760" r="6"/><circle cx="1470" cy="790" r="6"/><circle cx="1520" cy="770" r="6"/><circle cx="1515" cy="810" r="6"/>
+        <path d="M1500 330l30-14M1510 370l34 4" class="pinkline"/>
+        <path d="M1470 590l24-18M1484 616l30-6" class="yellowline"/>
+      </g>
+    </svg>
+    <div class="corner-actions">
+      <button class="round-btn mute-btn" type="button" aria-label="Toggle sound"></button>
+      <button class="round-btn theme-btn" type="button" aria-label="Switch light or dark mode"></button>
+    </div>
+    <div class="home-grid">
+      <div class="hero">
+        <div class="logo-wrap">
+          <svg class="sparks sparks-l" viewBox="0 0 60 80" aria-hidden="true"><g stroke="#ffd23f" stroke-width="7" stroke-linecap="round"><path d="M30 10l14 20M8 40h28M12 66l22-10"/></g></svg>
+          <img class="logo-img" src="logo.webp" alt="Blind Draw" width="1100" height="603">
+          <svg class="twinkle" viewBox="0 0 60 60" aria-hidden="true"><path d="M20 4v20M10 14h20" stroke="#ff4f8b" stroke-width="5" stroke-linecap="round"/><path d="M44 26v18M35 35h18" stroke="#2ee59d" stroke-width="5" stroke-linecap="round"/></svg>
+        </div>
+        <svg class="pencil-art" viewBox="0 0 560 130" aria-hidden="true">
+          <path d="M250 100q80-10 150-30q60-20 40-60q-30-30-60 10q-20 40 40 60q50 10 110-10" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="12 12" stroke-linecap="round" opacity=".85"/>
+          <g transform="rotate(18 140 60)">
+            <rect x="40" y="34" width="170" height="54" rx="10" fill="#ffd23f" stroke="#15131c" stroke-width="6"/>
+            <path d="M60 50h130M60 72h130" stroke="#15131c" stroke-width="3" stroke-dasharray="3 6" opacity=".55"/>
+            <path d="M10 40q-6 21 0 42h30V40z" fill="#ff7fa8" stroke="#15131c" stroke-width="6" stroke-linejoin="round"/>
+            <rect x="30" y="34" width="16" height="54" fill="#cfd3e6" stroke="#15131c" stroke-width="6"/>
+            <path d="M210 34l52 27-52 27z" fill="#f6d7a8" stroke="#15131c" stroke-width="6" stroke-linejoin="round"/>
+            <path d="M245 52l17 9-17 9z" fill="#15131c"/>
+          </g>
+          <g stroke="#ffd23f" stroke-width="6" stroke-linecap="round"><path d="M240 18l8 22M262 12l-2 22M282 22l-12 16"/></g>
+        </svg>
+        <h1 class="headline">Draw with a <span class="tw">twist.<svg viewBox="0 0 200 24" preserveAspectRatio="none" aria-hidden="true"><path d="M6 16q90-14 188-4" fill="none" stroke="#ffd23f" stroke-width="8" stroke-linecap="round"/></svg></span></h1>
+        <ul class="steps">
+          <li>
+            <svg class="step-art" viewBox="0 0 120 100" aria-hidden="true">
+              <g stroke="#ffd23f" stroke-width="5" stroke-linecap="round"><path d="M6 30l14 6M4 50h16M8 70l12-6"/></g>
+              <rect x="50" y="18" width="52" height="70" rx="8" fill="#ffd23f" stroke="#15131c" stroke-width="5" transform="rotate(10 76 53)"/>
+              <rect x="30" y="12" width="52" height="70" rx="8" fill="#ffd23f" stroke="#15131c" stroke-width="5" transform="rotate(-6 56 47)"/>
+              <path d="M47 38q0-12 12-12t12 11q0 8-9 11v6" fill="none" stroke="#15131c" stroke-width="6" stroke-linecap="round" transform="rotate(-6 56 47)"/>
+              <circle cx="61" cy="66" r="4" fill="#15131c" transform="rotate(-6 56 47)"/>
+            </svg>
+            <span>Pick a secret word</span>
+          </li>
+          <li>
+            <svg class="step-art" viewBox="0 0 120 100" aria-hidden="true">
+              <g stroke="#ff4f8b" stroke-width="5" stroke-linecap="round"><path d="M14 22l8 10M30 12l2 14M2 40l14 4"/></g>
+              <path d="M14 52q0-22 30-22h40q30 0 30 22t-30 24q-14 0-22-8q-6-6-12 0q-8 8-22 8q-14 0-14-24z" fill="#ff4f8b" stroke="#15131c" stroke-width="5" stroke-linejoin="round"/>
+              <path d="M10 48h-6M116 48h-4" stroke="#15131c" stroke-width="6" stroke-linecap="round"/>
+              <path d="M32 50q8 8 16 0M72 50q8 8 16 0M34 54l-4 5M46 54l3 5M74 54l-4 5M86 54l3 5" fill="none" stroke="#15131c" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+            <span>Draw with a wild rule</span>
+          </li>
+          <li>
+            <svg class="step-art" viewBox="0 0 120 100" aria-hidden="true">
+              <g stroke="#ffd23f" stroke-width="5" stroke-linecap="round"><path d="M92 8l-4 12M106 14l-10 10"/></g>
+              <path d="M10 44q0-22 30-22h12q30 0 30 22t-30 22h-8l-18 12 4-14q-20-4-20-20z" fill="#2ee59d" stroke="#15131c" stroke-width="5" stroke-linejoin="round"/>
+              <path d="M52 64q0-18 26-18h8q26 0 26 18t-24 18l4 12-16-10h-0q-24 0-24-20z" fill="#2ee59d" stroke="#15131c" stroke-width="5" stroke-linejoin="round"/>
+              <g fill="#15131c"><circle cx="30" cy="44" r="4"/><circle cx="44" cy="44" r="4"/><circle cx="58" cy="44" r="4"/><circle cx="72" cy="66" r="4"/><circle cx="84" cy="66" r="4"/><circle cx="96" cy="66" r="4"/></g>
+            </svg>
+            <span>Race to guess it</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="join-card">
+        <div class="card-heading">
+          <svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="#ffd23f" stroke-width="5" stroke-linecap="round"><path d="M8 10l10 12M24 6l2 14M4 28h14"/></g></svg>
+          <h2>Draw your avatar</h2>
+          <svg viewBox="0 0 40 40" aria-hidden="true" style="transform:scaleX(-1)"><g stroke="#ffd23f" stroke-width="5" stroke-linecap="round"><path d="M8 10l10 12M24 6l2 14M4 28h14"/></g></svg>
+        </div>
+        <div id="customizer" class="customizer"></div>
+        <label class="field-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.5" fill="currentColor"/><path d="M3 21q0-7 9-7t9 7z" fill="currentColor"/></svg>
+          <input id="nameInput" class="text-input" maxlength="16" placeholder="Your name" autocomplete="off" spellcheck="false">
+        </label>
+
+        <div id="inviteBlock" class="stack hidden">
+          <button id="joinInviteBtn" class="btn btn-primary btn-lg" type="button">Join room <span id="inviteCode"></span></button>
+          <button id="createInsteadBtn" class="btn-text" type="button">or start your own room</button>
+        </div>
+        <div id="mainActions" class="stack">
+          <button id="playBtn" class="btn btn-primary btn-xl" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l15 9-15 9z" fill="currentColor"/></svg>Play now</button>
+          <button id="createBtn" class="btn btn-lilac btn-lg" type="button"><svg viewBox="0 0 28 24" aria-hidden="true"><circle cx="10" cy="7" r="4" fill="currentColor"/><path d="M2 21q0-7 8-7t8 7z" fill="currentColor"/><circle cx="20" cy="8" r="3.4" fill="currentColor"/><path d="M19 13q8 0 8 8h-7q0-5-3-7.5z" fill="currentColor"/></svg>Create private room</button>
+          <div class="code-row">
+            <label class="field-icon">
+              <span class="hash">#</span>
+              <input id="codeInput" class="text-input code-input" maxlength="4" placeholder="Room code" autocomplete="off" spellcheck="false">
+            </label>
+            <button id="joinBtn" class="btn btn-mint" type="button">Join</button>
+          </div>
+        </div>
+        <p id="homeError" class="form-error" role="alert"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LOBBY ============ -->
+  <section id="lobby" class="screen">
+    <div class="lobby-wrap">
+      <header class="lobby-bar card">
+        <img class="logo-img logo-sm" src="logo.webp" alt="Blind Draw" width="1100" height="603">
+        <div class="room-chip">
+          <span id="roomLabel" class="room-kind">Private room</span>
+          <b id="roomCode" class="room-code"></b>
+          <button id="copyBtn" class="btn btn-sm btn-primary" type="button">🔗 Copy invite</button>
+        </div>
+        <div class="bar-actions">
+          <button class="icon-btn theme-btn" type="button" aria-label="Switch light or dark mode">🌙</button>
+          <button id="lobbyLeaveBtn" class="btn btn-sm" type="button">Leave</button>
+        </div>
+      </header>
+      <input id="inviteLink" class="visually-hidden" readonly tabindex="-1" aria-hidden="true">
+      <p id="ticketNote" class="lobby-sub">Send the link to friends. Anyone with it can join.</p>
+
+      <div class="lobby-grid">
+        <div class="card seats-card">
+          <div class="card-head">
+            <div class="card-title">Players <span id="seatCount" class="count-pill"></span></div>
+            <div class="seat-actions">
+              <button id="editLookBtn" class="btn btn-sm" type="button">✏️ Redraw my pic</button>
+              <button id="addBotBtn" class="btn btn-sm btn-mint hidden" type="button">🤖 Add bot</button>
+            </div>
+          </div>
+          <div id="seats" class="seats"></div>
+        </div>
+
+        <div class="card settings-card">
+          <div class="card-title">Game settings</div>
+          <p id="publicInfo" class="public-info hidden">Public games run themselves: <b>3 rounds</b>, <b>80s</b> turns and a <b>random twist</b> every turn. It starts as soon as 2 players are here.</p>
+          <div id="settingsBody">
+            <div class="setting"><span>Rounds</span><div id="roundsSeg" class="seg"></div></div>
+            <div class="setting"><span>Draw time</span><div id="timeSeg" class="seg"></div></div>
+            <div class="setting"><span>Twist</span><div id="modSeg" class="twist-grid"></div><p id="twistDesc" class="twist-desc"></p></div>
+          </div>
+          <button id="startBtn" class="btn btn-primary btn-lg start-btn" type="button">Start game</button>
+          <p id="lobbyNote" class="lobby-note"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section id="game" class="screen">
+    <header class="hud">
+      <div class="hud-left">
+        <div id="roundPill" class="pill"></div>
+        <button id="muteBtn" class="icon-btn mute-btn" type="button" aria-label="Toggle sound">🔊</button>
+        <button class="icon-btn theme-btn" type="button" aria-label="Switch light or dark mode">🌙</button>
+        <button id="gameLeaveBtn" class="leave-btn" type="button">Leave</button>
+      </div>
+      <div class="hud-center">
+        <div id="caption" class="caption"></div>
+        <div id="tiles" class="tiles"></div>
+      </div>
+      <div class="hud-right">
+        <div class="ring" id="ring">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <circle class="ring-track" cx="24" cy="24" r="20"></circle>
+            <circle id="ringFg" class="ring-fg" cx="24" cy="24" r="20"></circle>
+          </svg>
+          <span id="timerNum">–</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="arena">
+      <aside class="players-col">
+        <div class="col-head">🏆 Players</div>
+        <div id="audience" class="audience"></div>
+      </aside>
+      <div class="stage">
+        <div id="dock" class="dock hidden">
+          <div class="brush" title="Your brush"><i id="brushDot"></i></div>
+          <div class="dock-label">Colour</div>
+          <div id="palette" class="palette"></div>
+          <div class="dock-label">Size</div>
+          <div id="sizes" class="sizes"></div>
+          <div class="dock-tools">
+            <button id="peekBtn" class="dock-btn peek hidden" type="button" title="One 1-second peek">👀</button>
+            <button id="clearBtn" class="dock-btn danger" type="button" title="Hold to clear">🗑</button>
+          </div>
+        </div>
+        <div class="paper-zone">
+        <div class="paper-wrap">
+          <i class="tape tape-l"></i><i class="tape tape-r"></i>
+          <div class="paper">
+            <canvas id="canvas" width="800" height="600"></canvas>
+            <div id="modChip" class="mod-chip hidden"></div>
+            <div id="stageOverlay" class="stage-overlay hidden"></div>
+            <div id="stageBanner" class="stage-banner hidden"></div>
+          </div>
+        </div>
+        </div>
+      </div>
+
+      <aside class="side">
+        <div class="feed-card">
+          <div class="feed-head">
+            <svg class="feed-icon" viewBox="0 0 48 40" aria-hidden="true">
+              <path d="M4 17q0-13 16-13h4q16 0 16 13t-16 13h-3l-9 6 2-7q-10-3-10-12z" fill="#2ee59d" stroke="#15131c" stroke-width="3.5" stroke-linejoin="round"/>
+              <path d="M24 30q0-9 12-9h1q9 0 9 9t-9 9l1 0 1 0-6-3q-8-1-8-6z" fill="#2ee59d" stroke="#15131c" stroke-width="3.5" stroke-linejoin="round"/>
+              <g fill="#15131c"><circle cx="14" cy="17" r="2.4"/><circle cx="22" cy="17" r="2.4"/><circle cx="30" cy="17" r="2.4"/></g>
+            </svg>
+            <span class="feed-title">Guesses &amp; chat</span>
+            <span id="feedHint" class="feed-hint"></span>
+          </div>
+          <div id="feed" class="feed" aria-live="polite"></div>
+          <div class="reacts" id="reacts">
+            <button type="button" data-r="😂">😂</button><button type="button" data-r="🔥">🔥</button><button type="button" data-r="😭">😭</button><button type="button" data-r="👏">👏</button><button type="button" data-r="🤯">🤯</button><button type="button" data-r="💀">💀</button>
+          </div>
+          <form id="guessForm" class="guess-form" autocomplete="off">
+            <input id="guessInput" class="text-input" maxlength="100" placeholder="Type your guess…" enterkeyhint="send">
+            <button class="send-btn" type="submit" aria-label="Send">➤</button>
+          </form>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ GLOBAL ============ -->
+  <section id="connecting" class="screen">
+    <div class="center-msg"><div class="spinner"></div><p id="connectingText">Connecting…</p></div>
+  </section>
+
+  <div id="kicked" class="modal hidden">
+    <div class="card modal-card">
+      <div class="modal-emoji">🙈</div>
+      <h2>Open in another tab</h2>
+      <p class="muted">You can only play in one tab at a time.</p>
+      <button id="playHereBtn" class="btn btn-primary" type="button">Play here instead</button>
+    </div>
+  </div>
+  <div id="leaveModal" class="modal hidden">
+    <div class="card modal-card">
+      <div class="modal-emoji">🚪</div>
+      <h2>Leave the game?</h2>
+      <p class="muted">Your score won’t be saved. You can rejoin with the room code.</p>
+      <div class="modal-actions">
+        <button id="stayBtn" class="btn" type="button">Stay</button>
+        <button id="confirmLeaveBtn" class="btn btn-danger" type="button">Leave</button>
+      </div>
+    </div>
+  </div>
+  <div id="lookModal" class="modal hidden">
+    <div class="card modal-card look-card">
+      <h2>Your profile pic</h2>
+      <div id="lobbyCustomizer" class="customizer"></div>
+      <button id="lookDoneBtn" class="btn btn-primary" type="button">Done</button>
+    </div>
+  </div>
+  <div id="netBanner" class="net-banner hidden">Reconnecting…</div>
+  <div id="toast" class="toast hidden"></div>
+  <div id="confetti" class="confetti"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="transport-socket.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
